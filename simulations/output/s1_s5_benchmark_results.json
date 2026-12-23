@@ -1,0 +1,137 @@
+[
+  {
+    "scenario": "S1",
+    "controller": "default_hpa",
+    "slo_violation_rate_pct": 1.25,
+    "mttr_seconds": 45.0,
+    "resource_efficiency": 60.7,
+    "oscillations_per_hour": 1,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S1",
+    "controller": "hpa_custom",
+    "slo_violation_rate_pct": 0.83,
+    "mttr_seconds": 30.0,
+    "resource_efficiency": 60.5,
+    "oscillations_per_hour": 1,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S1",
+    "controller": "sentinelscale",
+    "slo_violation_rate_pct": 0.42,
+    "mttr_seconds": 15.0,
+    "resource_efficiency": 54.0,
+    "oscillations_per_hour": 1,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S2",
+    "controller": "default_hpa",
+    "slo_violation_rate_pct": 12.5,
+    "mttr_seconds": 15.0,
+    "resource_efficiency": 84.2,
+    "oscillations_per_hour": 0,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S2",
+    "controller": "hpa_custom",
+    "slo_violation_rate_pct": 12.5,
+    "mttr_seconds": 15.0,
+    "resource_efficiency": 84.2,
+    "oscillations_per_hour": 0,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S2",
+    "controller": "sentinelscale",
+    "slo_violation_rate_pct": 5.0,
+    "mttr_seconds": 15.0,
+    "resource_efficiency": 60.9,
+    "oscillations_per_hour": 3,
+    "safety_incidents_blocked": 14
+  },
+  {
+    "scenario": "S3",
+    "controller": "default_hpa",
+    "slo_violation_rate_pct": 20.0,
+    "mttr_seconds": 720.0,
+    "resource_efficiency": 72.5,
+    "oscillations_per_hour": 0,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S3",
+    "controller": "hpa_custom",
+    "slo_violation_rate_pct": 0.83,
+    "mttr_seconds": 30.0,
+    "resource_efficiency": 67.7,
+    "oscillations_per_hour": 1,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S3",
+    "controller": "sentinelscale",
+    "slo_violation_rate_pct": 0.42,
+    "mttr_seconds": 15.0,
+    "resource_efficiency": 62.4,
+    "oscillations_per_hour": 1,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S4",
+    "controller": "default_hpa",
+    "slo_violation_rate_pct": 20.0,
+    "mttr_seconds": 720.0,
+    "resource_efficiency": 60.0,
+    "oscillations_per_hour": 0,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S4",
+    "controller": "hpa_custom",
+    "slo_violation_rate_pct": 13.33,
+    "mttr_seconds": 60.0,
+    "resource_efficiency": 58.3,
+    "oscillations_per_hour": 15,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S4",
+    "controller": "sentinelscale",
+    "slo_violation_rate_pct": 0.42,
+    "mttr_seconds": 15.0,
+    "resource_efficiency": 51.7,
+    "oscillations_per_hour": 1,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S5",
+    "controller": "default_hpa",
+    "slo_violation_rate_pct": 20.0,
+    "mttr_seconds": 720.0,
+    "resource_efficiency": 62.5,
+    "oscillations_per_hour": 0,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S5",
+    "controller": "hpa_custom",
+    "slo_violation_rate_pct": 2.5,
+    "mttr_seconds": 90.0,
+    "resource_efficiency": 56.8,
+    "oscillations_per_hour": 1,
+    "safety_incidents_blocked": 0
+  },
+  {
+    "scenario": "S5",
+    "controller": "sentinelscale",
+    "slo_violation_rate_pct": 0.42,
+    "mttr_seconds": 15.0,
+    "resource_efficiency": 52.8,
+    "oscillations_per_hour": 1,
+    "safety_incidents_blocked": 0
+  }
+]

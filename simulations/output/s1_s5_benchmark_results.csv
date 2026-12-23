@@ -1,0 +1,16 @@
+scenario,controller,slo_violation_rate_pct,mttr_seconds,resource_efficiency,oscillations_per_hour,safety_incidents_blocked
+S1,default_hpa,1.25,45.0,60.7,1,0
+S1,hpa_custom,0.83,30.0,60.5,1,0
+S1,sentinelscale,0.42,15.0,54.0,1,0
+S2,default_hpa,12.5,15.0,84.2,0,0
+S2,hpa_custom,12.5,15.0,84.2,0,0
+S2,sentinelscale,5.0,15.0,60.9,3,14
+S3,default_hpa,20.0,720.0,72.5,0,0
+S3,hpa_custom,0.83,30.0,67.7,1,0
+S3,sentinelscale,0.42,15.0,62.4,1,0
+S4,default_hpa,20.0,720.0,60.0,0,0
+S4,hpa_custom,13.33,60.0,58.3,15,0
+S4,sentinelscale,0.42,15.0,51.7,1,0
+S5,default_hpa,20.0,720.0,62.5,0,0
+S5,hpa_custom,2.5,90.0,56.8,1,0
+S5,sentinelscale,0.42,15.0,52.8,1,0

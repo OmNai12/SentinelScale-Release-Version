@@ -1,0 +1,63 @@
+# ==============================================================================
+# NFR-3 & Threat T5 Mitigation: Least-Privilege Kubernetes RBAC
+# Restricts SentinelScale strictly to read verbs on telemetry resources and
+# scale subresources (`deployments/scale`, `statefulsets/scale`) in permitted
+# namespaces — zero cluster-admin or secret-read permissions!
+# ==============================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sentinelscale-controller
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sentinelscale-scaler-role
+  namespace: default
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale", "statefulsets/scale"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["pods", "events"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sentinelscale-scaler-binding
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: sentinelscale-controller
+    namespace: default
+roleRef:
+  kind: Role
+  name: sentinelscale-scaler-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: sentinelscale-node-observer
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: sentinelscale-node-observer-binding
+subjects:
+  - kind: ServiceAccount
+    name: sentinelscale-controller
+    namespace: default
+roleRef:
+  kind: ClusterRole
+  name: sentinelscale-node-observer
+  apiGroup: rbac.authorization.k8s.io

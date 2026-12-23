@@ -1,0 +1,138 @@
+# ==============================================================================
+# SentinelScale Centralized Configuration (NFR-6: Config-Driven Extensibility)
+# Matches IEEE Report Tables 1-4, Eq. (1)-(2), and 12-Step Decision Pipeline
+# ==============================================================================
+
+controller:
+  poll_interval_seconds: 15
+  rolling_window_size: 3
+  target_namespace: "default"
+  target_kind: "Deployment"
+  target_name: "demo-service"
+  hitl_require_approval_on_critical: false
+
+# ------------------------------------------------------------------------------
+# [PLUG-IN POINT 1] Kubernetes / Minikube Cluster Connection
+# Switch `mode` from "mock" to "live" after `minikube start`
+# ------------------------------------------------------------------------------
+kubernetes:
+  mode: "mock"                      # Options: "live" | "mock"
+  in_cluster: false                 # Set true when deployed as a Pod inside Minikube/GKE
+  kubeconfig_path: "~/.kube/config" # Path to local kubeconfig
+  context: "minikube"               # Kubernetes context name (e.g., "minikube" or GKE context)
+
+# ------------------------------------------------------------------------------
+# [PLUG-IN POINT 2] Prometheus & cAdvisor / kube-state-metrics Scraping
+# Switch `mode` from "mock" to "live" once Prometheus is port-forwarded on 9090
+# ------------------------------------------------------------------------------
+prometheus:
+  mode: "mock"                      # Options: "live" | "mock"
+  url: "http://localhost:9090"
+  timeout_seconds: 4.0
+
+# ------------------------------------------------------------------------------
+# [PLUG-IN POINT 3] Qdrant Vector Database (`incident_memory` Collection)
+# Switch `backend` from "memory" to "qdrant" once Qdrant runs on port 6333
+# ------------------------------------------------------------------------------
+qdrant:
+  backend: "memory"                 # Options: "qdrant" | "faiss" | "memory"
+  url: "http://localhost:6333"
+  collection_name: "incident_memory"
+  vector_dim: 16
+  top_k: 3
+  embedding_backend: "local_hybrid" # Options: "local_hybrid" | "sentence_transformers" | "ollama"
+  embedding_model: "all-MiniLM-L6-v2"
+
+# ------------------------------------------------------------------------------
+# [PLUG-IN POINT 4] Agentic Planner (CrewAI + Ollama Llama 3.1 + Rule Fallback)
+# Automatically falls back to deterministic rule-based planner if Ollama is down
+# ------------------------------------------------------------------------------
+planner:
+  mode: "crewai_ollama"             # Options: "crewai_ollama" | "ollama_http" | "rule_only"
+  ollama_base_url: "http://localhost:11434"
+  ollama_model: "llama3.1"
+  timeout_seconds: 5.0
+  temperature: 0.1
+
+# ------------------------------------------------------------------------------
+# Table 2: Default Multi-Signal Weights & Normalization Bounds (Sum = 1.00)
+# Performance = 0.50 | Health = 0.30 | Reliability = 0.20
+# ------------------------------------------------------------------------------
+signals:
+  p95_latency_ms:
+    category: "performance"
+    weight: 0.20
+    min_threshold: 50.0
+    max_threshold: 400.0
+  error_rate_5xx:
+    category: "performance"
+    weight: 0.20
+    min_threshold: 0.001
+    max_threshold: 0.05
+  queue_depth:
+    category: "performance"
+    weight: 0.10
+    min_threshold: 2.0
+    max_threshold: 60.0
+  cpu_utilization:
+    category: "health"
+    weight: 0.15
+    min_threshold: 0.35
+    max_threshold: 0.90
+  memory_utilization:
+    category: "health"
+    weight: 0.10
+    min_threshold: 0.40
+    max_threshold: 0.90
+  pod_restart_count:
+    category: "reliability"
+    weight: 0.10
+    min_threshold: 0.0
+    max_threshold: 5.0
+  node_not_ready_events:
+    category: "reliability"
+    weight: 0.10
+    min_threshold: 0.0
+    max_threshold: 2.0
+  throttling_events:
+    category: "health"
+    weight: 0.05
+    min_threshold: 0.0
+    max_threshold: 25.0
+
+# ------------------------------------------------------------------------------
+# Figure 2(b): Composite Risk Score Bands & Action Trigger Threshold
+# ------------------------------------------------------------------------------
+risk_bands:
+  medium_threshold: 0.30
+  high_threshold: 0.60
+  critical_threshold: 0.80
+
+# ------------------------------------------------------------------------------
+# Table 4: Threat Model (T1-T5) Policy & Guardrail Limits
+# ------------------------------------------------------------------------------
+guardrails:
+  allowed_action_types:
+    - "scale"                       # MVP restricts to `scale` only (T5); rejects `migrate` & `reroute`
+  allowed_namespaces:
+    - "default"
+    - "sentinelscale-demo"
+    - "production"
+  allowed_kinds:
+    - "Deployment"
+    - "StatefulSet"
+  min_replicas: 1                   # Hard floor (T1)
+  max_replicas: 12                  # Hard ceiling (T1)
+  max_change_per_action: 3          # Max |replicas_delta| per action (T1)
+  max_actions_per_hour: 6           # Rate limiter cap (T2 / FR-6)
+  cooldown_seconds: 300             # Mandatory 300s cooldown (T2 / FR-6)
+  enable_direction_dampening: true  # Blocks rapid scale-up -> scale-down flip-flop (T2)
+
+# ------------------------------------------------------------------------------
+# FR-7: Canary Rollout & Rollback Engine Settings (Threat T4)
+# ------------------------------------------------------------------------------
+canary:
+  canary_fraction: 0.50             # Apply 50% of replicas_delta first
+  observation_window_seconds: 10.0  # Window to verify rollback_condition before committing
+  default_rollback_metric: "error_rate_5xx"
+  default_rollback_threshold: 0.05

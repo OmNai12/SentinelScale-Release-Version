@@ -1,0 +1,50 @@
+# ==============================================================================
+# NFR-1 Control-Plane Footprint: Bounded strictly to 100-200m CPU & 256-512Mi RAM
+# Optional in-cluster deployment (you can also run `sentinelscale run` directly
+# on your laptop against Minikube via kubeconfig!).
+# ==============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinelscale-controller
+  namespace: default
+  labels:
+    app: sentinelscale-controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentinelscale-controller
+  template:
+    metadata:
+      labels:
+        app: sentinelscale-controller
+    spec:
+      serviceAccountName: sentinelscale-controller
+      containers:
+        - name: controller
+          image: sentinelscale/controller:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sentinelscale", "run", "--namespace", "default", "--interval", "15s"]
+          env:
+            - name: SENTINELSCALE_K8S_MODE
+              value: "live"
+            - name: SENTINELSCALE_TELEMETRY_MODE
+              value: "live"
+            - name: SENTINELSCALE_PROMETHEUS_URL
+              value: "http://prometheus.default.svc.cluster.local:9090"
+            - name: SENTINELSCALE_RAG_BACKEND
+              value: "qdrant"
+            - name: SENTINELSCALE_QDRANT_URL
+              value: "http://qdrant.default.svc.cluster.local:6333"
+            - name: SENTINELSCALE_PLANNER_MODE
+              value: "crewai_ollama"
+            - name: SENTINELSCALE_OLLAMA_BASE_URL
+              value: "http://host.minikube.internal:11434"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "200m"
+              memory: "512Mi"
